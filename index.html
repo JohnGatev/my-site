@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UvA AI Chat Decision Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--r:#BE1908;--rh:#9E1507;--bk:#1A1A1A;--dg:#333;--mg:#666;--lg:#E8E8E8;--bg:#FAFAFA;--w:#FFF;--rl:rgba(190,25,8,.06);--se:'Merriweather',Georgia,serif;--sa:'Source Sans 3','Helvetica Neue',Arial,sans-serif;--sh:0 1px 3px rgba(0,0,0,.06);--sm:0 4px 16px rgba(0,0,0,.08);--rd:2px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--sa);color:var(--bk);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+.hero{background:#000;color:#fff;padding:3.5rem 2rem 3rem;position:relative}
+.hero-inner{max-width:960px;margin:0 auto}
+.hero-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--r);margin-bottom:.75rem;background:rgba(190,25,8,.15);display:inline-block;padding:.3em .8em;border-radius:1px}
+.hero h1{font-family:var(--se);font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:900;line-height:1.25;margin-bottom:.75rem;max-width:680px}
+.hero p{font-size:1.05rem;font-weight:300;color:rgba(255,255,255,.7);max-width:600px;line-height:1.6}
+.lang-toggle{position:absolute;top:1.5rem;right:2rem;display:flex;border:1px solid rgba(255,255,255,.25);border-radius:var(--rd);overflow:hidden}
+.lang-btn{padding:.35rem .75rem;font-family:var(--sa);font-size:.75rem;font-weight:600;background:transparent;color:rgba(255,255,255,.5);border:none;cursor:pointer;transition:all .2s}
+.lang-btn.active{background:var(--r);color:#fff}
+.lang-btn:hover:not(.active){color:#fff}
+.main{max-width:960px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.ov-intro{font-size:.95rem;color:var(--mg);line-height:1.65;margin-bottom:2rem;max-width:720px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2.5rem}
+.oc{background:var(--w);border:1px solid var(--lg);border-radius:var(--rd);padding:1.5rem;box-shadow:var(--sh);position:relative;display:flex;flex-direction:column;min-height:300px;transition:box-shadow .2s,border-color .2s}
+.oc:hover{box-shadow:var(--sm);border-color:#ccc}
+.oc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r);border-radius:var(--rd) 0 0 var(--rd)}
+.oc-t{font-family:var(--se);font-size:1.05rem;font-weight:900;margin-bottom:.1rem;line-height:1.3}
+.oc-s{font-size:.72rem;font-weight:600;color:var(--mg);margin-bottom:.65rem;text-transform:uppercase;letter-spacing:.04em;min-height:1.1em}
+.oc-d{font-size:.84rem;color:var(--dg);line-height:1.55;flex:1;margin-bottom:.75rem}
+.oc-f{margin-top:auto}
+.oc-rs{display:flex;gap:1rem;flex-wrap:wrap;padding-top:.6rem;border-top:1px solid var(--lg)}
+.oc-r{display:flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--mg)}
+.oc-r b{font-weight:600;color:var(--dg)}
+.oc-ds{display:flex;gap:2px}
+.od{width:7px;height:7px;border-radius:50%;background:var(--lg)}.od.f{background:var(--r)}
+.oc-e{font-size:.78rem;color:var(--mg);margin-top:.5rem;font-style:italic;line-height:1.45}
+.oc-e b{color:var(--r);font-style:normal;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em}
+.cbtn{display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 2rem;font-family:var(--sa);font-size:.95rem;font-weight:600;color:var(--w);background:var(--r);border:none;border-radius:var(--rd);cursor:pointer;transition:background .2s}
+.cbtn:hover{background:var(--rh)}
+.bl{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--mg);cursor:pointer;margin-bottom:1.5rem;border:none;background:none;font-family:var(--sa)}
+.bl:hover{color:var(--r)}
+.pb{display:flex;align-items:center;margin-bottom:2rem}
+.pd{width:10px;height:10px;border-radius:50%;background:var(--lg);border:2px solid var(--lg);flex-shrink:0;transition:all .35s;z-index:2}
+.pd.a{background:var(--r);border-color:var(--r);box-shadow:0 0 0 4px rgba(190,25,8,.15)}
+.pd.c{background:var(--bk);border-color:var(--bk)}
+.pl{flex:1;height:2px;background:var(--lg);transition:background .35s}.pl.c{background:var(--bk)}
+.tdb{background:var(--w);border:1px solid var(--lg);border-radius:var(--rd);padding:1.5rem;margin-bottom:2rem;box-shadow:var(--sh)}
+.tdb label{display:block;font-family:var(--se);font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.thi{font-weight:400;font-size:.85rem;color:var(--mg);line-height:1.55;margin-bottom:.75rem}
+.tdb textarea{width:100%;min-height:100px;padding:.75rem;border:1px solid var(--lg);border-radius:var(--rd);font-family:var(--sa);font-size:.95rem;line-height:1.5;color:var(--bk);resize:vertical;background:var(--bg);transition:border-color .2s}
+.tdb textarea:focus{outline:none;border-color:var(--r);box-shadow:0 0 0 3px rgba(190,25,8,.08)}
+.qc{background:var(--w);border:1px solid var(--lg);border-radius:var(--rd);padding:2rem;margin-bottom:1.25rem;box-shadow:var(--sh);animation:si .4s cubic-bezier(.22,1,.36,1) both;position:relative}
+.qc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r);border-radius:var(--rd) 0 0 var(--rd)}
+.qc.ans{opacity:.55;transform:scale(.985);transition:all .3s}.qc.ans:hover{opacity:.85}.qc.ans::before{background:var(--bk)}
+@keyframes si{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.qn{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--r);margin-bottom:.5rem}
+.qc.ans .qn{color:var(--mg)}
+.qt{font-family:var(--se);font-size:1.1rem;font-weight:700;line-height:1.4;margin-bottom:.4rem}
+.qh{font-size:.85rem;color:var(--mg);margin-bottom:1.25rem;font-style:italic}
+.os{display:flex;flex-direction:column;gap:.6rem}
+.ob{display:flex;align-items:center;gap:.85rem;padding:.85rem 1.1rem;border:1px solid var(--lg);border-radius:var(--rd);background:var(--w);cursor:pointer;transition:all .2s;text-align:left;font-family:var(--sa);font-size:.95rem;color:var(--dg)}
+.ob:hover{border-color:var(--r);background:var(--rl);color:var(--bk)}
+.ob.sel{border-color:var(--r);background:var(--rl);color:var(--bk);font-weight:600}
+.or{width:18px;height:18px;border-radius:50%;border:2px solid var(--lg);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.ob:hover .or{border-color:var(--r)}.ob.sel .or{border-color:var(--r);background:var(--r)}.ob.sel .or::after{content:'';width:6px;height:6px;background:#fff;border-radius:50%}
+.rc{background:var(--w);border:2px solid var(--bk);border-radius:var(--rd);padding:2rem;margin-top:1.5rem;animation:si .5s cubic-bezier(.22,1,.36,1) both;position:relative}
+.rc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--r)}
+.rl2{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--r);margin-bottom:.5rem}
+.rt2{font-family:var(--se);font-size:1.35rem;font-weight:900;margin-bottom:.6rem}.rs2{font-size:.8rem;font-weight:600;color:var(--mg)}
+.rde{font-size:.93rem;color:var(--mg);line-height:1.65;margin-bottom:1rem}
+.rbu{list-style:none;padding:0;margin:0 0 1rem}.rbu li{position:relative;padding-left:1.2rem;margin-bottom:.55rem;font-size:.9rem;color:var(--dg);line-height:1.55}.rbu li::before{content:'';position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--r)}
+.rrs{display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1rem;padding:.75rem 0;border-top:1px solid var(--lg);border-bottom:1px solid var(--lg)}
+.rr{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--mg)}.rr b{font-weight:600;color:var(--dg)}
+.rd2{width:8px;height:8px;border-radius:50%;background:var(--lg);display:inline-block}.rd2.f{background:var(--r)}
+.re{padding:.75rem 1rem;background:var(--rl);border-left:3px solid var(--r);font-size:.85rem;color:var(--dg);line-height:1.5;border-radius:0 var(--rd) var(--rd) 0}.re b{color:var(--r);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.fs{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--lg);animation:si .5s cubic-bezier(.22,1,.36,1) both}
+.fh{font-family:var(--se);font-size:1.15rem;font-weight:700;margin-bottom:.3rem}.fde{font-size:.9rem;color:var(--mg);margin-bottom:1.25rem}
+.su{background:var(--bk);color:#fff;border-radius:var(--rd);padding:2rem;margin-top:2rem;animation:si .5s cubic-bezier(.22,1,.36,1) both}
+.sl2{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--r);margin-bottom:.75rem}
+.su h3{font-family:var(--se);font-size:1.2rem;font-weight:700;margin-bottom:1rem}
+.sis{display:flex;flex-direction:column;gap:.5rem}
+.si2{display:flex;align-items:flex-start;gap:.6rem;font-size:.9rem;color:rgba(255,255,255,.85)}
+.sc2{width:20px;height:20px;border-radius:50%;background:var(--r);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}.sc2 svg{width:12px;height:12px}
+.sno{margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15);font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.55}
+.br{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.4rem;font-family:var(--sa);font-size:.85rem;font-weight:600;color:var(--w);background:var(--r);border:none;border-radius:var(--rd);cursor:pointer;transition:background .2s}.btn:hover{background:var(--rh)}.btn.dk{background:var(--bk)}.btn.dk:hover{background:#333}
+.nav-arrows{display:flex;justify-content:space-between;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--lg)}
+.nav-arr{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;font-family:var(--sa);font-size:.85rem;font-weight:600;color:var(--mg);background:none;border:1px solid var(--lg);border-radius:var(--rd);cursor:pointer;transition:all .2s}
+.nav-arr:hover{border-color:var(--r);color:var(--r)}.nav-arr:disabled{opacity:.3;cursor:default}.nav-arr:disabled:hover{border-color:var(--lg);color:var(--mg)}
+@media(max-width:700px){.cg{grid-template-columns:1fr}.hero{padding:2.5rem 1.25rem 2rem}.main{padding:1.5rem 1.25rem 3rem}.qc,.rc{padding:1.5rem}.lang-toggle{top:1rem;right:1.25rem}}
+</style></head>
+<body>
+<div class="hero"><div class="hero-inner">
+<div class="lang-toggle"><button class="lang-btn active" onclick="setLang('en')">EN</button><button class="lang-btn" onclick="setLang('nl')">NL</button></div>
+<div class="hero-label" id="hl"></div>
+<h1 id="ht"></h1>
+<p id="hp"></p>
+</div></div>
+<div class="main" id="app"></div>
+<script>
+let lang='en';
+const T={en:{
+hl1:'Interactive Decision Tree',ht1:'Find the right UvA AI Chat setup for your task',hp1:'Review the available setup options below, then continue to the guided questionnaire to find the best match for your workflow.',
+hl2:'Step 2',ht2:'Answer a few questions about your workflow',hp2:'Based on your answers, we will recommend the best setup and walk you through optional enhancements.',
+intro:'UvA AI Chat offers several ways to structure your work with AI \u2014 from a simple saved prompt to a full automated pipeline. Each option trades off ease of setup against power and flexibility. Read through the options below, then proceed to the decision tool.',
+cont:'Continue to the decision tool',back:'\u2190 Back to overview',
+tdl:'Describe your task or workflow',tdh:'Be specific and thorough: What is the goal? What are the individual steps involved? Who will use it and how often? What inputs go in and what outputs come out? Are there quality checks, handoffs, or approval stages? The more detail you provide, the better the recommendation.',
+tdp:'e.g. Every week, 5 TAs provide feedback on ~200 essays: (1) extract criteria from rubric PDF, (2) compare each essay, (3) generate structured feedback, (4) consistency check across all reviewed essays.',
+rec:'Recommendation',ex:'Example:',flex:'Flexibility',diff:'Difficulty',pow:'Power',
+pkgt:'Package your setup',pkgd:'Optionally add a Project Space, Persona, or Prompt Kit on top of your base recommendation.',
+apit:'Configure your API workflow',apid:'Fine-tune your pipeline setup.',
+suml:'Your Complete Setup',sumh:'Here is what we recommend',mixh:'Mixed Setup \u2014 Here is what we recommend',
+start:'\u21BA Start over',contpkg:'Continue \u2192 Package your setup',contapi:'Continue \u2192 Configure API workflow',
+prev:'\u2190 Previous',next:'Next \u2192',done:'No \u2014 this is the complete setup',click:'Click to change',
+autoP:'Persona wrapper (included in recommendation)',autoR:'Knowledge Base / RAG (included in recommendation)'
+},nl:{
+hl1:'Interactieve Beslisboom',ht1:'Vind de juiste UvA AI Chat-inrichting voor jouw taak',hp1:'Bekijk de beschikbare opties hieronder en ga dan verder naar de vragenlijst om de beste match te vinden.',
+hl2:'Stap 2',ht2:'Beantwoord een paar vragen over je workflow',hp2:'Op basis van je antwoorden adviseren we de beste inrichting en begeleiden we je door optionele verbeteringen.',
+intro:'UvA AI Chat biedt verschillende manieren om met AI te werken \u2014 van een eenvoudige opgeslagen prompt tot een volledig geautomatiseerde pipeline. Elke optie weegt installatiegemak af tegen kracht en flexibiliteit.',
+cont:'Ga verder naar de beslistool',back:'\u2190 Terug naar overzicht',
+tdl:'Beschrijf je taak of workflow',tdh:'Wees specifiek en grondig: Wat is het doel? Welke stappen zijn er? Wie gebruikt het en hoe vaak? Welke input gaat erin en welke output komt eruit? Zijn er kwaliteitscontroles of goedkeuringsstappen?',
+tdp:'Bijv. Elke week geven 5 student-assistenten feedback op ~200 essays: (1) criteria uit rubric-PDF halen, (2) elk essay vergelijken, (3) gestructureerde feedback genereren, (4) consistentiecontrole.',
+rec:'Aanbeveling',ex:'Voorbeeld:',flex:'Flexibiliteit',diff:'Moeilijkheid',pow:'Kracht',
+pkgt:'Verpak je inrichting',pkgd:'Voeg optioneel een Projectruimte, Persona of Prompt Kit toe.',
+apit:'Configureer je API-workflow',apid:'Stel je pipeline af.',
+suml:'Je Volledige Inrichting',sumh:'Dit is wat we aanbevelen',mixh:'Gemengde Inrichting \u2014 Dit is wat we aanbevelen',
+start:'\u21BA Opnieuw beginnen',contpkg:'Verder \u2192 Inrichting verpakken',contapi:'Verder \u2192 API-workflow configureren',
+prev:'\u2190 Vorige',next:'Volgende \u2192',done:'Nee \u2014 dit is de volledige inrichting',click:'Klik om te wijzigen',
+autoP:'Persona-wrapper (meegenomen uit aanbeveling)',autoR:'Kennisbank / RAG (meegenomen uit aanbeveling)'
+}};
+const D={
+single_prompt:{t:{en:'Single Prompt',nl:'Enkele Prompt'},s:{en:'Prompt Library',nl:'Promptbibliotheek'},d:{en:'A single prompt is the simplest setup: you write one good instruction, save it, and reuse it by pasting new inputs each time. It works best when the task is straightforward and the output is predictable.',nl:'Een enkele prompt is de eenvoudigste opzet: je schrijft \u00e9\u00e9n goede instructie, slaat deze op en hergebruikt hem door elke keer nieuwe input te plakken.'},b:{en:['Write one reusable prompt with placeholders for your input and a clear output format.','Save it in the Prompt Library and reuse it by swapping only the input.','Next steps: test on a few real examples and tighten wording where results vary.'],nl:['Schrijf \u00e9\u00e9n herbruikbare prompt met plaatshouders voor je input en een duidelijk outputformaat.','Sla op in de Promptbibliotheek en hergebruik door alleen de input te wisselen.','Volgende stappen: test op echte voorbeelden en verscherp waar resultaten vari\u00ebren.']},r:[2,1,2],e:{en:'Template to turn meeting notes into \u201c3 decisions, 5 action items, owners.\u201d',nl:'Template om notulen om te zetten in \u201c3 besluiten, 5 actiepunten, eigenaren.\u201d'}},
+multi_prompt:{t:{en:'Multi-Prompt Process',nl:'Multi-Prompt Proces'},s:{en:'Prompt Kit',nl:'Prompt Kit'},d:{en:'A multi-prompt process breaks work into clear steps, where each step does one job. This improves reliability and makes it easier to see where errors come from.',nl:'Een multi-prompt proces splitst werk in duidelijke stappen. Dit verbetert de betrouwbaarheid.'},b:{en:['Split the work into 2\u20134 saved steps (e.g., Extract, Draft, Check) and name each step clearly.','Run the steps in order; if inputs differ a lot, add a \u201cStep 0\u201d prompt to choose the right route.','Next steps: add a final check step to catch missing items and standardize the output.'],nl:['Splits het werk in 2\u20134 opgeslagen stappen (bijv. Extraheren, Opstellen, Controleren).','Voer de stappen op volgorde uit; voeg een \u201cStap 0\u201d toe als inputs sterk vari\u00ebren.','Volgende stappen: voeg een eindcontrole toe.']},r:[3,2,3],e:{en:'Feedback support kit: extract rubric criteria, map draft to criteria, generate feedback, check coverage.',nl:'Feedback-kit: rubriccriteria extraheren, concept toetsen aan criteria, feedback genereren, dekking controleren.'}},
+persona:{t:{en:'Persona / Bot',nl:'Persona / Bot'},s:{en:'',nl:''},d:{en:'A persona is a dedicated assistant configuration with stable rules about behaviour and output formatting. You can tune temperature and top-p for strict or creative output.',nl:'Een persona is een vaste assistentconfiguratie met stabiele gedragsregels en outputopmaak. Je kunt temperatuur en top-p instellen.'},b:{en:['Create a persona with stable rules (what it should do, must not do, and a fixed output structure).','Adjust temperature and top-p to match the goal (more strict vs more creative).','Next steps: test on typical and edge cases, then refine the rules where it fails.'],nl:['Maak een persona met vaste regels (wat wel/niet doen, vast outputformaat).','Stel temperatuur en top-p in passend bij het doel.','Volgende stappen: test op typische en randgevallen.']},r:[3,3,4],e:{en:'\u201cTeaching Admin Assistant\u201d that outputs issue summary, recommended action, and a student-facing reply.',nl:'\u201cOnderwijs Admin Assistent\u201d die samenvatting, aanbevolen actie en studentreactie geeft.'}},
+persona_rag:{t:{en:'Persona + Knowledge Base',nl:'Persona + Kennisbank'},s:{en:'RAG',nl:'RAG'},d:{en:'A persona that consults a curated set of uploaded files as a reference library. Answers are grounded in those documents, which matters for rubrics, policies, or course rules.',nl:'Een persona die een samengestelde set bestanden raadpleegt als referentiebibliotheek. Antwoorden zijn gebaseerd op die documenten.'},b:{en:['Upload the key files once (rubric, handbook, policies) and instruct the persona to rely on them.','Require it to quote or point to relevant parts and to say when information is missing.','Next steps: keep the file set clean (no duplicates) and update when rules change.'],nl:['Upload de kernbestanden eenmalig en instrueer de persona om erop te vertrouwen.','Vereis dat het citeert en aangeeft wanneer informatie ontbreekt.','Volgende stappen: houd de bestandenset schoon en update bij regelwijzigingen.']},r:[3,3,5],e:{en:'\u201cExam Regulations Assistant\u201d answering student questions using the official course handbook.',nl:'\u201cExamenregeling Assistent\u201d die studentvragen beantwoordt op basis van het cursushandboek.'}},
+persona_docs:{t:{en:'Persona with Per-Chat Documents',nl:'Persona met Documenten per Chat'},s:{en:'',nl:''},d:{en:'A persona with stable instructions and a fixed output format, where you provide new working documents each session. For example: you keep one consistent reference document (like a rubric or policy), but upload different meeting minutes, drafts, or submissions each time to work on.',nl:'Een persona met vaste instructies en een vast outputformaat, waarbij je per sessie nieuwe werkdocumenten aanlevert. Bijvoorbeeld: je hebt \u00e9\u00e9n vast referentiedocument (zoals een rubric of beleid), maar uploadt elke keer andere notulen, concepten of inzendingen om mee te werken.'},b:{en:['Set up a persona with stable rules and output format.','Upload different documents per chat session as context, while keeping the same reference document when needed.','Next steps: include instructions like \u201cuse only the provided document\u201d for the variable inputs and \u201cuse the reference doc as source of truth\u201d for decisions.'],nl:['Stel een persona in met vaste regels en outputformaat.','Upload per chatsessie andere documenten als context, en houd indien nodig hetzelfde referentiedocument aan.','Volgende stappen: voeg instructies toe als \u201cgebruik alleen het aangeleverde document\u201d voor variabele inputs en \u201cgebruik het referentiedocument als bron van waarheid\u201d voor beslissingen.']},r:[4,3,4],e:{en:'Persona with a stable rubric, receiving different meeting minutes or drafts each session.',nl:'Persona met een vaste rubric, ontvangt per sessie andere notulen of concepten.'}},
+project:{t:{en:'Project Space',nl:'Projectruimte'},s:{en:'',nl:''},d:{en:'A project space keeps related chats, prompts, and instructions together so you can continue work without rebuilding context each time.',nl:'Een projectruimte houdt gerelateerde chats, prompts en instructies bij elkaar.'},b:{en:['Create a project to keep related chats and instructions in one place.','Add project instructions so responses stay consistent across sessions.','Next steps: store your best prompts and examples in the project.'],nl:['Maak een project om gerelateerde chats en instructies op \u00e9\u00e9n plek te bewaren.','Voeg projectinstructies toe voor consistente antwoorden.','Volgende stappen: sla je beste prompts en voorbeelden op.']},r:[4,2,3],e:{en:'\u201cCourse Operations\u201d project with announcement templates, FAQ drafts, and workflows.',nl:'\u201cCursusoperaties\u201d project met aankondigingstemplates en workflows.'}},
+mixed:{t:{en:'Mixed Setup',nl:'Gemengde Inrichting'},s:{en:'Project + Persona + Prompt Kit',nl:'Project + Persona + Prompt Kit'},d:{en:'A mixed setup combines a project to organize everything, a persona to enforce stable rules, and a prompt kit for repeatable steps. The most practical pattern for complex recurring work.',nl:'Een gemengde inrichting combineert een project, persona voor vaste regels, en prompt kit voor herhaalbare stappen.'},b:{en:['Use a project to organize everything, a persona for stable rules, and a prompt kit for repeatable steps.','Adjust temperature and top-p on the persona to fit the workflow.','Next steps: write a short \u201chow to run this\u201d note and remove unused prompts.'],nl:['Gebruik een project, persona voor vaste regels, en prompt kit.','Stel temperatuur en top-p in op de persona.','Volgende stappen: schrijf een korte handleiding.']},r:[5,4,5],e:{en:'TA workflow where persona sets tone and rubric rules, prompt kit produces feedback, project stores assets.',nl:'SA-workflow waarbij persona toon bepaalt, prompt kit feedback produceert, project alles opslaat.'}},
+api:{t:{en:'API + Python Workflow',nl:'API + Python Workflow'},s:{en:'High volume / automation',nl:'Hoog volume / automatisering'},d:{en:'An API workflow automates across many items outside the chat interface. Most powerful but hardest to maintain.',nl:'Een API-workflow automatiseert buiten de chatinterface. Het krachtigst maar ook het moeilijkst te onderhouden.'},b:{en:['Use the API when you need to process many items automatically and export results reliably.','Build a simple Python pipeline with steps like classify, generate, check, and export.','Next steps: start with a small batch, add logging, and scale only after results are stable.'],nl:['Gebruik de API wanneer je veel items automatisch wilt verwerken.','Bouw een eenvoudige Python-pipeline.','Volgende stappen: begin klein, voeg logging toe.']},r:[5,5,5],e:{en:'Batch analysis of hundreds of course evaluation comments into themes and recommendations.',nl:'Batchanalyse van honderden cursusevaluatiecommentaren in thema\u2019s en aanbevelingen.'}}
+};
+const CO=['single_prompt','multi_prompt','persona','persona_rag','persona_docs','project','mixed','api'];
+const QS={
+Q0:{l:{en:'Execution Environment',nl:'Uitvoeringsomgeving'},t:{en:'Do you need to run this at scale outside UvA AI Chat?',nl:'Moet dit op schaal buiten UvA AI Chat draaien?'},h:{en:'100+ items, scheduled runs, external data, audit logs',nl:'100+ items, geplande runs, externe data, auditlogs'},o:[
+{v:'n',l:{en:'No \u2014 in-chat usage is fine',nl:'Nee \u2014 gebruik in de chat is voldoende'},n:'Q1'},
+{v:'y',l:{en:'Yes \u2014 I need automation at scale',nl:'Ja \u2014 ik heb automatisering op schaal nodig'},n:'REC_api'}]},
+Q1:{l:{en:'Recurrence',nl:'Herhaling'},t:{en:'Is the task or workflow recurring?',nl:'Is de taak of workflow terugkerend?'},h:{en:'Will you do the same type of task more than once?',nl:'Ga je dezelfde taak vaker uitvoeren?'},o:[
+{v:'n',l:{en:'No \u2014 it\u2019s a one-off task',nl:'Nee \u2014 het is eenmalig'},n:'Q2'},
+{v:'y',l:{en:'Yes \u2014 I repeat this regularly',nl:'Ja \u2014 ik herhaal dit regelmatig'},n:'Q4'}]},
+Q2:{l:{en:'Complexity',nl:'Complexiteit'},t:{en:'Is it only one step?',nl:'Is het slechts \u00e9\u00e9n stap?'},h:{en:'No extraction, drafting or checking chain',nl:'Geen extractie-, opstellings- of controleketen'},o:[
+{v:'n',l:{en:'No \u2014 it has multiple stages',nl:'Nee \u2014 het heeft meerdere fasen'},n:'Q3'},
+{v:'y',l:{en:'Yes \u2014 single step',nl:'Ja \u2014 enkele stap'},n:'REC_single_prompt'}]},
+Q3:{l:{en:'Consistency',nl:'Consistentie'},t:{en:'Does it follow stable stages each time?',nl:'Volgt het elke keer vaste fasen?'},h:{en:'Same steps, same order each run',nl:'Dezelfde stappen, dezelfde volgorde'},o:[
+{v:'n',l:{en:'No \u2014 stages vary by case',nl:'Nee \u2014 fasen vari\u00ebren per geval'},n:'REC_persona'},
+{v:'y',l:{en:'Yes \u2014 predictable stages',nl:'Ja \u2014 voorspelbare fasen'},n:'REC_multi_prompt'}]},
+Q4:{l:{en:'Sharing',nl:'Delen'},t:{en:'Will multiple users need the same setup?',nl:'Hebben meerdere gebruikers dezelfde inrichting nodig?'},h:{en:'A team standard everyone should follow',nl:'Een teamstandaard die iedereen volgt'},o:[
+{v:'n',l:{en:'No \u2014 just for me / small group',nl:'Nee \u2014 alleen voor mij / kleine groep'},n:'Q4d'},
+{v:'y',l:{en:'Yes \u2014 it\u2019s a team standard',nl:'Ja \u2014 het is een teamstandaard'},n:'Q5'}]},
+Q4d:{l:{en:'Interaction Style',nl:'Interactie'},t:{en:'Does your task or workflow need dynamic interaction?',nl:'Heeft je taak of workflow dynamische interactie nodig?'},h:{en:'Asking unscripted questions, conversational style',nl:'Niet-voorgeprogrammeerde vragen, gesprekstijl'},o:[
+{v:'y',l:{en:'Yes \u2014 it should be conversational and adaptive',nl:'Ja \u2014 het moet gesprek-gestuurd en adaptief zijn'},n:'REC_persona'},
+{v:'n',l:{en:'No \u2014 a fixed procedure is fine',nl:'Nee \u2014 een vaste procedure is prima'},n:'Q2'}]},
+Q5:{l:{en:'Reference Docs',nl:'Referentiedocumenten'},t:{en:'Are the same reference documents used often?',nl:'Worden dezelfde referentiedocumenten vaak gebruikt?'},h:{en:'Rubrics, policies, manuals, SOPs',nl:'Rubrics, beleidsdocumenten, handleidingen'},o:[
+{v:'n',l:{en:'No \u2014 documents change each time',nl:'Nee \u2014 documenten wisselen elke keer'},n:'Q5b'},
+{v:'y',l:{en:'Yes \u2014 we reuse the same docs',nl:'Ja \u2014 we hergebruiken dezelfde docs'},n:'REC_persona_rag'}]},
+Q5b:{l:{en:'Per-Session Documents',nl:'Documenten per Sessie'},t:{en:'Do you still need consistent persona rules with varying documents?',nl:'Heb je consistente personaregels nodig met wisselende documenten?'},h:{en:'e.g. one stable rubric/policy + different meeting minutes or drafts each time',nl:'bijv. \u00e9\u00e9n vaste rubric/beleid + elke keer andere notulen of concepten'},o:[
+{v:'n',l:{en:'No \u2014 flexible is fine',nl:'Nee \u2014 flexibel is prima'},n:'Q6'},
+{v:'y',l:{en:'Yes \u2014 consistent rules, varying docs',nl:'Ja \u2014 consistente regels, wisselende docs'},n:'REC_persona_docs'}]},
+Q6:{l:{en:'Output Format',nl:'Outputformaat'},t:{en:'Is a strict output format required?',nl:'Is een strikt outputformaat vereist?'},h:{en:'JSON, TSV, tables must be exact',nl:'JSON, TSV, tabellen moeten exact zijn'},o:[
+{v:'n',l:{en:'No \u2014 flexible output is fine',nl:'Nee \u2014 flexibele output is prima'},n:'Q8'},
+{v:'y',l:{en:'Yes \u2014 output must be exact',nl:'Ja \u2014 output moet exact zijn'},n:'Q7'}]},
+Q7:{l:{en:'Risk Level',nl:'Risiconiveau'},t:{en:'High risk if the model hallucinates?',nl:'Hoog risico als het model hallucineert?'},h:{en:'Feedback, policy, study guidance, compliance',nl:'Feedback, beleid, studiebegeleiding, compliance'},o:[
+{v:'n',l:{en:'No \u2014 hallucination is manageable',nl:'Nee \u2014 hallucinatie is beheersbaar'},n:'REC_multi_prompt'},
+{v:'y',l:{en:'Yes \u2014 high risk',nl:'Ja \u2014 hoog risico'},n:'REC_persona_rag'}]},
+Q8:{l:{en:'Input Complexity',nl:'Inputcomplexiteit'},t:{en:'Are the inputs long or unstructured?',nl:'Zijn de inputs lang of ongestructureerd?'},h:{en:'10+ pages, mixed content types',nl:'10+ pagina\u2019s, gemengde contenttypes'},o:[
+{v:'n',l:{en:'No \u2014 inputs are manageable',nl:'Nee \u2014 inputs zijn beheersbaar'},n:'REC_single_prompt'},
+{v:'y',l:{en:'Yes \u2014 long / messy inputs',nl:'Ja \u2014 lange / rommelige inputs'},n:'REC_multi_prompt'}]}
+};
+const FP={
+Q21:{l:{en:'Project Space',nl:'Projectruimte'},t:{en:'Do you need a Project Space container?',nl:'Heb je een Projectruimte nodig?'},h:{en:'Organizing conversations + project instructions',nl:'Gesprekken organiseren + projectinstructies'},o:[
+{v:'n',l:{en:'No \u2014 keep it simple',nl:'Nee \u2014 houd het simpel'},n:'QP'},
+{v:'y',l:{en:'Yes \u2014 organize in a project',nl:'Ja \u2014 organiseer in een project'},n:'PR1',rs:{en:'Add a Project Space to keep related chats and instructions organized',nl:'Voeg een Projectruimte toe'}}]},
+PR1:{l:{en:'Project Instructions',nl:'Projectinstructies'},t:{en:'Need project-wide instructions?',nl:'Projectbrede instructies nodig?'},h:{en:'Roles, output instructions, etc.',nl:'Rollen, outputinstructies, enz.'},o:[
+{v:'n',l:{en:'No \u2014 optional',nl:'Nee \u2014 optioneel'}},
+{v:'y',l:{en:'Yes \u2014 set project instructions',nl:'Ja \u2014 stel projectinstructies in'},rs:{en:'Set project instructions (roles, output instructions, etc.)',nl:'Stel projectinstructies in'}}],nx:'QP'},
+QP:{l:{en:'Persona',nl:'Persona'},t:{en:'Do you need a Persona wrapper?',nl:'Heb je een Persona-wrapper nodig?'},h:{en:'Specific behaviour rules, shared across users',nl:'Specifieke gedragsregels, gedeeld met gebruikers'},o:[
+{v:'n',l:{en:'No \u2014 not needed',nl:'Nee \u2014 niet nodig'},n:'Q24'},
+{v:'y',l:{en:'Yes \u2014 add persona wrapper',nl:'Ja \u2014 voeg persona-wrapper toe'},n:'QT',rs:{en:'Add Persona wrapper',nl:'Voeg Persona-wrapper toe'}}]},
+QT:{l:{en:'Temperature & Top-p',nl:'Temperatuur & Top-p'},t:{en:'Should this persona be strict or more flexible?',nl:'Moet deze persona strikt zijn of juist flexibeler?'},h:{en:'Strict = more consistent answers. Flexible = more varied wording and ideas.',nl:'Strikt = consistenter. Flexibel = meer variatie in formulering en idee\u00ebn.'},o:[
+{v:'n',l:{en:'No \u2014 balanced / creative (Temp 0.4\u20130.7, top-p ~0.9)',nl:'Nee \u2014 gebalanceerd / creatief (Temp 0.4\u20130.7, top-p ~0.9)'},rs:{en:'Set temperature 0.4\u20130.7, top-p ~0.9 (balanced/creative)',nl:'Stel temperatuur 0.4\u20130.7, top-p ~0.9 in (gebalanceerd/creatief)'}},
+{v:'y',l:{en:'Yes \u2014 strict / deterministic (Temp 0.0\u20130.3, top-p 0.3)',nl:'Ja \u2014 strikt (Temp 0.0\u20130.3, top-p 0.3)'},rs:{en:'Set temperature 0.0\u20130.3, top-p 0.3 (strict)',nl:'Stel temperatuur 0.0\u20130.3, top-p 0.3 in (strikt)'}}],nx:'QK'},
+QK:{l:{en:'Knowledge Base',nl:'Kennisbank'},t:{en:'Need a reusable Knowledge Base (RAG)?',nl:'Herbruikbare Kennisbank (RAG) nodig?'},h:{en:'Same authoritative docs referenced repeatedly',nl:'Dezelfde gezaghebbende documenten herhaaldelijk geraadpleegd'},o:[
+{v:'n',l:{en:'No \u2014 attach docs per run or paste excerpts',nl:'Nee \u2014 voeg docs per run toe'},n:'Q24'},
+{v:'y',l:{en:'Yes \u2014 add Knowledge Base',nl:'Ja \u2014 voeg Kennisbank toe'},n:'Q24',rs:{en:'Add Knowledge Base files (RAG): curated, cite/quote, knowledge base as source of truth',nl:'Voeg Kennisbank-bestanden toe (RAG)'}}]},
+Q24:{l:{en:'Prompt Kit',nl:'Prompt Kit'},t:{en:'Do you need a repeatable multi-step procedure?',nl:'Heb je een herhaalbare meerstapsprocedure nodig?'},h:{en:'Checklists, extract, transform and validate',nl:'Checklists, extraheren, transformeren en valideren'},o:[
+{v:'n',l:{en:'No \u2014 this is the complete setup',nl:'Nee \u2014 dit is de volledige inrichting'}},
+{v:'y',l:{en:'Yes \u2014 build a Prompt Kit',nl:'Ja \u2014 bouw een Prompt Kit'},rs:{en:'Build a Prompt Kit: step prompts in Prompt Library (+ optional Router + Validator)',nl:'Bouw een Prompt Kit'}}],nx:null}
+};
+const FA={
+API1:{l:{en:'Architecture',nl:'Architectuur'},t:{en:'Multi-step with branching?',nl:'Meerdere stappen met vertakkingen?'},h:{en:'Router, validators, retries',nl:'Router, validators, herhaalpogingen'},o:[
+{v:'n',l:{en:'No \u2014 straightforward batch',nl:'Nee \u2014 eenvoudige batch'},rs:{en:'Simple batch script',nl:'Eenvoudig batchscript'}},
+{v:'y',l:{en:'Yes \u2014 routing/branching',nl:'Ja \u2014 routing/vertakkingen'},rs:{en:'Router + pipeline in Python',nl:'Router + pipeline in Python'}}],nx:'API2'},
+API2:{l:{en:'Audit',nl:'Audit'},t:{en:'Need reproducibility or audit trail?',nl:'Reproduceerbaarheid of audittrail nodig?'},h:{en:'Versions, logs',nl:'Versies, logs'},o:[
+{v:'n',l:{en:'No \u2014 lightweight',nl:'Nee \u2014 lichtgewicht'},rs:{en:'Lightweight tracking',nl:'Lichtgewicht tracking'}},
+{v:'y',l:{en:'Yes',nl:'Ja'},rs:{en:'Add logging + versioning',nl:'Voeg logging + versiebeheer toe'}}],nx:'API3'},
+API3:{l:{en:'RAG',nl:'RAG'},t:{en:'Need retrieval from a document set?',nl:'Ophalen uit documentenset nodig?'},h:{en:'Large policies, many PDFs',nl:'Grote beleidsdocumenten, veel PDFs'},o:[
+{v:'n',l:{en:'No',nl:'Nee'},rs:{en:'No RAG needed',nl:'Geen RAG nodig'}},
+{v:'y',l:{en:'Yes',nl:'Ja'},rs:{en:'Add RAG in Python',nl:'Voeg RAG toe in Python'}}],nx:null}
+};
+const S={pg:'ov',a:[],ph:'m',rec:null,aa:[],pa:[],td:''};
+const $=id=>document.getElementById(id);
+const mk=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e;};
+const tx=o=>{if(!o)return'';if(typeof o==='string')return o;return o[lang]||o.en||'';};
+const dots=(n,sm)=>{let h='';for(let i=1;i<=5;i++)h+='<div class="'+(sm?'od':'rd2')+(i<=n?' f':'')+'"></div>';return h;};
+const chk='<svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6L5 8.5L9.5 3.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const t=k=>T[lang][k]||T.en[k]||k;
+const RL=()=>[t('flex'),t('diff'),t('pow')];
+function scr(){setTimeout(()=>{const c=document.querySelectorAll('.qc:not(.ans),.rc,.su');const l=c[c.length-1];if(l)l.scrollIntoView({behavior:'smooth',block:'center'});},120);}
+function go(p){S.pg=p;render();window.scrollTo({top:0,behavior:'smooth'});}
+function reset(){Object.assign(S,{pg:'fm',a:[],ph:'m',rec:null,aa:[],pa:[],td:''});render();window.scrollTo({top:0,behavior:'smooth'});}
+function setLang(l){lang=l;document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.toggle('active',b.textContent.trim()===l.toUpperCase());});render();}
+
+function personaInvolved(){
+  if(['persona','persona_rag','persona_docs'].includes(S.rec)) return true;
+  return S.pa.some(x=>x.q==='QP' && x.v==='y');
+}
+
+function pkgSkips(){
+  const sk=[];
+  // If persona is already the base recommendation, don't ask to add it again,
+  // but do ask for Temperature/Top-p in packaging.
+  if(['persona','persona_rag','persona_docs'].includes(S.rec)){sk.push('QP');}
+
+  // If base recommendation is Persona + Knowledge Base, RAG is already part of the recommendation.
+  if(['persona_rag'].includes(S.rec)){sk.push('QK');}
+
+  // If base recommendation is single prompt or multi-prompt, do not ask again about Prompt Kit.
+  if(['single_prompt','multi_prompt'].includes(S.rec)){sk.push('Q24');}
+
+  return sk;
+}
+
+function render(){S.pg==='ov'?renderOv():renderFm();}
+
+function renderOv(){
+$('hl').textContent=t('hl1');$('ht').textContent=t('ht1');$('hp').textContent=t('hp1');
+const a=$('app');a.innerHTML='';
+const p=mk('p','ov-intro');p.textContent=t('intro');a.appendChild(p);
+const g=mk('div','cg');
+CO.forEach(k=>{const r=D[k],c=mk('div','oc');
+let h='<div class="oc-t">'+tx(r.t)+'</div><div class="oc-s">'+(tx(r.s)||'&nbsp;')+'</div><div class="oc-d">'+tx(r.d)+'</div><div class="oc-f"><div class="oc-rs">';
+RL().forEach((lb,i)=>{h+='<div class="oc-r"><b>'+lb+'</b><div class="oc-ds">'+dots(r.r[i],1)+'</div></div>';});
+h+='</div><div class="oc-e"><b>'+t('ex')+' </b>'+tx(r.e)+'</div></div>';
+c.innerHTML=h;g.appendChild(c);});
+a.appendChild(g);
+const b=mk('button','cbtn');b.innerHTML=t('cont')+' <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+b.onclick=()=>go('fm');a.appendChild(b);
+}
+
+function renderFm(){
+$('hl').textContent=t('hl2');$('ht').textContent=t('ht2');$('hp').textContent=t('hp2');
+const a=$('app');a.innerHTML='';
+const bl=mk('button','bl');bl.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L4 7L9 12"/></svg> '+t('back');bl.onclick=()=>go('ov');a.appendChild(bl);
+const steps=S.a.map(()=>'c');const nq=nextQ();if(nq||S.rec)steps.push('a');
+if(steps.length>1){const bar=mk('div','pb');steps.forEach((s,i)=>{const d=mk('div','pd'+(s==='a'?' a':' c'));bar.appendChild(d);if(i<steps.length-1){const l=mk('div','pl'+(s==='c'?' c':''));bar.appendChild(l);}});a.appendChild(bar);}
+const tb=mk('div','tdb');
+tb.innerHTML='<label>'+t('tdl')+'</label><div class="thi">'+t('tdh')+'</div><textarea id="ta" placeholder="'+t('tdp')+'">'+(S.td||'')+'</textarea>';
+a.appendChild(tb);
+setTimeout(()=>{const ta=$('ta');if(ta)ta.oninput=e=>{S.td=e.target.value;};},0);
+if(S.ph==='m')renderM(a);else if(S.ph==='a')renderA(a);else renderP(a);
+}
+
+function renderM(a){
+S.a.forEach((x,i)=>a.appendChild(ansCard(QS[x.q],x,()=>{S.a=S.a.slice(0,i);S.rec=null;S.ph='m';render();})));
+const nq=nextQ();
+if(!nq&&S.rec){
+a.appendChild(recCard(S.rec));
+const br=mk('div','br');
+const c=mk('button','btn dk');c.textContent=S.rec==='api'?t('contapi'):t('contpkg');
+c.onclick=()=>{S.ph=S.rec==='api'?'a':'p';render();};br.appendChild(c);
+const r=mk('button','btn');r.innerHTML=t('start');r.onclick=reset;br.appendChild(r);
+a.appendChild(br);
+addNav(a,S.a.length>0,()=>{S.a.pop();S.rec=null;S.ph='m';render();});
+}else if(nq){
+a.appendChild(qCard(QS[nq],(v,l,n)=>{S.a.push({q:nq,v:v,l:l});if(n&&n.startsWith('REC_'))S.rec=n.slice(4);render();scr();}));
+addNav(a,S.a.length>0,()=>{S.a.pop();S.rec=null;render();});
+}}
+
+function renderA(a){
+a.appendChild(recCard(S.rec));
+const s=mk('div','fs');s.innerHTML='<div class="fh">'+t('apit')+'</div><div class="fde">'+t('apid')+'</div>';a.appendChild(s);
+const ks=['API1','API2','API3'];
+S.aa.forEach((x,i)=>a.appendChild(ansCard(FA[x.q],x,()=>{S.aa=S.aa.slice(0,i);render();})));
+const ids=S.aa.map(x=>x.q),nk=ks.find(k=>!ids.includes(k));
+if(nk){a.appendChild(qCard(FA[nk],(v,l)=>{const o=FA[nk].o.find(x=>x.v===v);S.aa.push({q:nk,v:v,l:l,rs:tx(o.rs)});render();scr();}));
+addNav(a,true,()=>{if(S.aa.length)S.aa.pop();else S.ph='m';render();});
+}else{a.appendChild(sumCard());addNav(a,true,()=>{S.aa.pop();render();});}}
+
+function renderP(a){
+a.appendChild(recCard(S.rec));
+const s=mk('div','fs');s.innerHTML='<div class="fh">'+t('pkgt')+'</div><div class="fde">'+t('pkgd')+'</div>';a.appendChild(s);
+S.pa.forEach((x,i)=>a.appendChild(ansCard(FP[x.q],x,()=>{S.pa=S.pa.slice(0,i);render();})));
+const nk=nextPQ();
+if(nk){a.appendChild(qCard(FP[nk],(v,l)=>{const o=FP[nk].o.find(x=>x.v===v);S.pa.push({q:nk,v:v,l:l,rs:o&&o.rs?tx(o.rs):null,no:o&&o.n?o.n:null});render();scr();}));
+addNav(a,true,()=>{if(S.pa.length)S.pa.pop();else S.ph='m';render();});
+}else{a.appendChild(sumCard());addNav(a,true,()=>{S.pa.pop();render();});}}
+
+function nextQ(){
+if(!S.a.length)return'Q0';
+const last=S.a[S.a.length-1],q=QS[last.q],o=q.o.find(x=>x.v===last.v);
+return(o&&o.n&&!o.n.startsWith('REC_'))?o.n:null;
+}
+
+function nextPQ(){
+if(!S.pa.length)return'Q21';
+const last=S.pa[S.pa.length-1],lq=FP[last.q],ids=S.pa.map(x=>x.q);
+const skips=pkgSkips();
+let cand=null;
+
+if(last.no&&!ids.includes(last.no))cand=last.no;
+else if(lq.nx!==undefined&&lq.nx!==null&&!ids.includes(lq.nx))cand=lq.nx;
+else return null;
+
+while(cand){
+  if(skips.includes(cand)){
+    // Special-case: if we skip the Persona question because persona is already included,
+    // we still need Temperature/Top-p when persona is involved.
+    if(cand==='QP'){cand='QT';}
+    else {
+      const cq=FP[cand];
+      if(cq && cq.nx!==undefined && cq.nx!==null && !ids.includes(cq.nx)) cand=cq.nx;
+      else cand=null;
+    }
+  } else {
+    break;
+  }
+}
+
+if(cand&&ids.includes(cand))return null;
+return cand;
+}
+
+function addNav(a,canPrev,prevFn){
+const nav=mk('div','nav-arrows');
+const pb=mk('button','nav-arr');pb.innerHTML=t('prev');pb.disabled=!canPrev;if(canPrev)pb.onclick=prevFn;
+nav.appendChild(pb);nav.appendChild(mk('div'));
+a.appendChild(nav);
+}
+
+function qCard(q,cb){
+const c=mk('div','qc');
+c.innerHTML='<div class="qn">'+tx(q.l)+'</div><div class="qt">'+tx(q.t)+'</div>'+(q.h?'<div class="qh">'+tx(q.h)+'</div>':'')+'<div class="os"></div>';
+const os=c.querySelector('.os');
+q.o.forEach(o=>{const b=mk('button','ob');b.innerHTML='<div class="or"></div><span>'+tx(o.l)+'</span>';b.onclick=()=>cb(o.v,tx(o.l),o.n||'');os.appendChild(b);});
+return c;
+}
+
+function ansCard(q,x,cb){
+const c=mk('div','qc ans');
+c.innerHTML='<div class="qn">'+tx(q.l)+'</div><div class="qt">'+tx(q.t)+'</div><div class="os"><button class="ob sel"><div class="or"></div><span>'+x.l+'</span></button></div>';
+c.style.cursor='pointer';c.title=t('click');c.onclick=cb;return c;
+}
+
+function recCard(k){
+const r=D[k];if(!r)return mk('div');
+const c=mk('div','rc');
+const bArr=tx(r.b);
+let h='<div class="rl2">'+t('rec')+'</div><div class="rt2">'+tx(r.t)+(tx(r.s)?' <span class="rs2">('+tx(r.s)+')</span>':'')+'</div>';
+h+='<div class="rde">'+tx(r.d)+'</div><ul class="rbu">';
+if(Array.isArray(bArr))bArr.forEach(b=>{h+='<li>'+b+'</li>';});
+h+='</ul><div class="rrs">';
+RL().forEach((lb,i)=>{h+='<div class="rr"><b>'+lb+':</b> '+dots(r.r[i],0)+'</div>';});
+h+='</div><div class="re"><b>'+t('ex')+' </b>'+tx(r.e)+'</div>';
+c.innerHTML=h;return c;
+}
+
+function sumCard(){
+const items=[];const r=D[S.rec];
+if(r)items.push(tx(r.t)+(tx(r.s)?' ('+tx(r.s)+')':''));
+if(['persona','persona_rag','persona_docs'].includes(S.rec))items.push(t('autoP'));
+if(S.rec==='persona_rag')items.push(t('autoR'));
+if(S.ph==='a')S.aa.forEach(x=>{if(x.rs)items.push(x.rs);});
+else S.pa.forEach(x=>{if(x.rs)items.push(x.rs);});
+
+const hp=S.pa.some(x=>x.q==='Q21'&&x.v==='y');
+const hpe=personaInvolved();
+const hk=(S.rec==='multi_prompt') || S.pa.some(x=>x.q==='Q24'&&x.v==='y');
+const mix=hp&&hpe&&hk&&S.rec!=='api';
+
+const c=mk('div','su');
+let h='<div class="sl2">'+t('suml')+'</div><h3>'+(mix?t('mixh'):t('sumh'))+'</h3><div class="sis">';
+items.forEach(i=>{h+='<div class="si2"><div class="sc2">'+chk+'</div><span>'+i+'</span></div>';});
+h+='</div>';
+if(mix)h+='<div class="sno">'+tx(D.mixed.d)+'</div>';
+c.innerHTML=h;
+const rb=mk('button','btn');rb.innerHTML=t('start');rb.style.marginTop='1.25rem';rb.onclick=reset;c.appendChild(rb);
+return c;
+}
+
+render();
+</script>
+</body>
+</html>
